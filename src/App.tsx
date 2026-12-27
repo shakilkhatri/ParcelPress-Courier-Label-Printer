@@ -298,7 +298,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f5f7] text-[#16181d]">
+    <div className="min-h-screen bg-[#f4f5f7] text-[#16181d] print:min-h-0 print:bg-white">
       <Header
         activeView={activeView}
         onChangeView={setActiveView}

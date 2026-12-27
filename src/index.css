@@ -55,12 +55,15 @@
 
 @media print {
   html,
-  body {
+  body,
+  #root {
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
     color: #000000 !important;
     width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -75,12 +78,19 @@
     margin: 0 !important;
     padding: 0 !important;
     width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
     background: #ffffff !important;
   }
 
+  /* Use 296mm (1mm rounding buffer under A4 297mm) so mobile print engines
+     never spill a sub-pixel onto a blank trailing page. */
   .print-a4-sheet {
+    display: flex !important;
+    flex-direction: column !important;
     width: 210mm !important;
-    height: 297mm !important;
+    height: 296mm !important;
+    max-height: 296mm !important;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
@@ -100,8 +110,10 @@
   }
 
   .print-label-slot {
+    flex: 1 1 0% !important;
     width: 210mm !important;
-    height: 99mm !important;
+    height: auto !important;
+    min-height: 0 !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
     page-break-inside: avoid !important;
