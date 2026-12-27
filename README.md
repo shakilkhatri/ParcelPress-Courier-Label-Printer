@@ -4,6 +4,14 @@ A clean, offline-first web app for managing saved courier addresses and printing
 
 All data—recipient addresses, sender profiles, print queues, and layout settings—is stored locally in your browser's `localStorage`. No backend, account, or API key is required.
 
+## Download Standalone HTML
+
+Always download the latest single-file offline build (automatically updated on every push to `main`):
+
+- **[Download latest `index.html`](https://github.com/shakilkhatri/ParcelPress-Courier-Label-Printer/releases/latest/download/index.html)**
+
+Open the file directly in any modern browser and print labels right away.
+
 ## Features
 
 - **Dashboard**: Save, search, edit, and delete reusable recipient addresses. Click any address to pick a sender profile and add an optional package weight (`WT:`) directly to the print sheet.

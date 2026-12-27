@@ -1,0 +1,44 @@
+name: Build & Release Standalone HTML
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-html:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Build standalone HTML
+        run: npm run build:html
+
+      - name: Update floating "latest" release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest dist/index.html --clobber
+            gh release edit latest --target "$GITHUB_SHA" --notes "Latest standalone offline HTML build from commit ${GITHUB_SHA::7}."
+          else
+            gh release create latest dist/index.html \
+              --target "$GITHUB_SHA" \
+              --latest \
+              --title "Latest Standalone HTML Build" \
+              --notes "Latest standalone offline HTML build from commit ${GITHUB_SHA::7}."
+          fi
