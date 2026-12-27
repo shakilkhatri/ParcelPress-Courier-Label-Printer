@@ -150,6 +150,51 @@ export function createBackupPayload(params: {
   };
 }
 
+export const BACKUP_REMINDER_DAYS = 30;
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/**
+ * Returns whole days elapsed since the given ISO backup timestamp,
+ * or null if missing or invalid.
+ */
+export function getDaysSinceBackup(
+  lastBackupAt: string | null,
+  now: Date = new Date(),
+): number | null {
+  if (!lastBackupAt) return null;
+  const parsed = Date.parse(lastBackupAt);
+  if (Number.isNaN(parsed)) return null;
+  const diffMs = now.getTime() - parsed;
+  if (diffMs < 0) return 0;
+  return Math.floor(diffMs / MS_PER_DAY);
+}
+
+/**
+ * Returns true when a recorded backup is at least intervalDays (default 30) old.
+ */
+export function isBackupDue(
+  lastBackupAt: string | null,
+  now: Date = new Date(),
+  intervalDays: number = BACKUP_REMINDER_DAYS,
+): boolean {
+  const days = getDaysSinceBackup(lastBackupAt, now);
+  if (days === null) return false;
+  return days >= intervalDays;
+}
+
+/**
+ * Formats an ISO backup timestamp into a short local date string (e.g. "27 Dec 2026").
+ */
+export function formatBackupDate(isoDate: string): string {
+  const parsed = Date.parse(isoDate);
+  if (Number.isNaN(parsed)) return 'Unknown';
+  return new Intl.DateTimeFormat(undefined, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(parsed));
+}
+
 /**
  * Generates a clean timestamped filename for backup exports.
  */

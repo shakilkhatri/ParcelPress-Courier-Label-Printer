@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AddressFormModal } from './components/AddressFormModal';
 import { AddressWorkspace } from './components/AddressWorkspace';
+import { BackupReminderModal } from './components/BackupReminderModal';
 import { BackupView } from './components/BackupView';
 import { ConfirmDeleteModal } from './components/ConfirmDeleteModal';
 import { Header } from './components/Header';
@@ -15,13 +16,22 @@ import type {
   SavedAddress,
   SenderAddress,
 } from './types/labels';
-import { extractName, generateId } from './utils/labelLogic';
+import {
+  createBackupFilename,
+  createBackupPayload,
+  extractName,
+  generateId,
+  isBackupDue,
+} from './utils/labelLogic';
 import {
   loadInitialAddresses,
   loadInitialQueue,
   loadInitialSenders,
   loadInitialSettings,
+  loadLastBackupAt,
+  loadOrInitFirstUsedAt,
   saveAddresses,
+  saveLastBackupAt,
   saveQueue,
   saveSenders,
   saveSettings,
@@ -39,9 +49,16 @@ export default function App() {
   const [settings, setSettings] = useState<PrintSettings>(() =>
     loadInitialSettings(),
   );
+  const [lastBackupAt, setLastBackupAt] = useState<string | null>(() =>
+    loadLastBackupAt(),
+  );
+  const [firstUsedAt] = useState<string>(() => loadOrInitFirstUsedAt());
+  const [reminderDismissedForSession, setReminderDismissedForSession] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [modal, setModal] = useState<ModalState>({ type: 'none' });
   const [notice, setNotice] = useState<string | null>(null);
+
+  const backupOverdue = isBackupDue(lastBackupAt ?? firstUsedAt);
 
   // Persist all client state locally in localStorage
   useEffect(() => {
@@ -237,14 +254,40 @@ export default function App() {
     }
   };
 
+  const handleExportBackup = useCallback(() => {
+    const now = new Date();
+    const payload = createBackupPayload({ addresses, senders, settings, now });
+    const json = JSON.stringify(payload, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = createBackupFilename(now);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+
+    const savedAt = now.toISOString();
+    saveLastBackupAt(savedAt);
+    setLastBackupAt(savedAt);
+    setReminderDismissedForSession(false);
+    showNotice('Backup downloaded and date saved');
+  }, [addresses, senders, settings, showNotice]);
+
   const handleRestoreBackup = (data: {
     addresses: SavedAddress[];
     senders: SenderAddress[];
     settings: PrintSettings;
+    exportedAt: string;
   }) => {
     setAddresses(data.addresses);
     setSenders(data.senders);
     setSettings(data.settings);
+    if (!Number.isNaN(Date.parse(data.exportedAt))) {
+      saveLastBackupAt(data.exportedAt);
+      setLastBackupAt(data.exportedAt);
+    }
     showNotice(
       `Restored ${data.addresses.length} addresses and ${data.senders.length} senders`,
     );
@@ -297,8 +340,22 @@ export default function App() {
         <BackupView
           addresses={addresses}
           senders={senders}
-          settings={settings}
+          lastBackupAt={lastBackupAt}
+          backupOverdue={backupOverdue}
+          onExportBackup={handleExportBackup}
           onRestoreBackup={handleRestoreBackup}
+        />
+      )}
+
+      {/* Forced 30-day backup reminder */}
+      {backupOverdue && !reminderDismissedForSession && (
+        <BackupReminderModal
+          lastBackupAt={lastBackupAt}
+          firstUsedAt={firstUsedAt}
+          addressCount={addresses.length}
+          senderCount={senders.length}
+          onBackupNow={handleExportBackup}
+          onSkipForSession={() => setReminderDismissedForSession(true)}
         />
       )}
 

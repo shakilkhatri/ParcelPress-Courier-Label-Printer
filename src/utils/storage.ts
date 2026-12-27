@@ -11,6 +11,8 @@ const STORAGE_KEYS = {
   senders: 'parcelpress_senders_v1',
   queue: 'parcelpress_queue_v1',
   settings: 'parcelpress_settings_v1',
+  lastBackupAt: 'parcelpress_last_backup_at_v1',
+  firstUsedAt: 'parcelpress_first_used_at_v1',
 } as const;
 
 export const DEFAULT_SENDERS: SenderAddress[] = [
@@ -189,4 +191,38 @@ export function loadInitialSettings(): PrintSettings {
 
 export function saveSettings(settings: PrintSettings): boolean {
   return safeWriteJson(STORAGE_KEYS.settings, settings);
+}
+
+export function loadLastBackupAt(): string | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.lastBackupAt);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    return typeof parsed === 'string' && !Number.isNaN(Date.parse(parsed))
+      ? parsed
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastBackupAt(isoDate: string): boolean {
+  return safeWriteJson(STORAGE_KEYS.lastBackupAt, isoDate);
+}
+
+export function loadOrInitFirstUsedAt(): string {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEYS.firstUsedAt);
+    if (raw) {
+      const parsed = JSON.parse(raw) as unknown;
+      if (typeof parsed === 'string' && !Number.isNaN(Date.parse(parsed))) {
+        return parsed;
+      }
+    }
+  } catch {
+    // Fall through to initialize a fresh timestamp
+  }
+  const nowIso = new Date().toISOString();
+  safeWriteJson(STORAGE_KEYS.firstUsedAt, nowIso);
+  return nowIso;
 }

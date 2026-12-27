@@ -3,12 +3,15 @@ import assert from 'node:assert/strict';
 import { LABEL_SPEC, type PrintQueueItem, type SavedAddress } from '../types/labels';
 import {
   DEFAULT_PRINT_SETTINGS,
+  BACKUP_REMINDER_DAYS,
   calculatePageCount,
   createBackupFilename,
   createBackupPayload,
   extractBodyLines,
   extractName,
   filterAddresses,
+  getDaysSinceBackup,
+  isBackupDue,
   normalizeAddress,
   normalizeWeight,
   paginateLabels,
@@ -150,4 +153,28 @@ test('backup export and import round-trip validates schema and strips legacy add
     ).ok,
     false,
   );
+});
+
+test('backup reminder helpers calculate elapsed days and 30-day threshold', () => {
+  const now = new Date('2026-12-27T12:00:00.000Z');
+  assert.equal(BACKUP_REMINDER_DAYS, 30);
+  assert.equal(getDaysSinceBackup(null, now), null);
+  assert.equal(getDaysSinceBackup('not-a-date', now), null);
+  assert.equal(isBackupDue(null, now), false);
+
+  assert.equal(getDaysSinceBackup('2026-12-27T11:00:00.000Z', now), 0);
+  assert.equal(isBackupDue('2026-12-27T11:00:00.000Z', now), false);
+
+  assert.equal(getDaysSinceBackup('2026-11-28T12:00:00.000Z', now), 29);
+  assert.equal(isBackupDue('2026-11-28T12:00:00.000Z', now), false);
+
+  assert.equal(getDaysSinceBackup('2026-11-27T12:00:00.000Z', now), 30);
+  assert.equal(isBackupDue('2026-11-27T12:00:00.000Z', now), true);
+
+  assert.equal(getDaysSinceBackup('2026-10-01T12:00:00.000Z', now), 87);
+  assert.equal(isBackupDue('2026-10-01T12:00:00.000Z', now), true);
+
+  // Future timestamps clamp safely to 0 days
+  assert.equal(getDaysSinceBackup('2027-01-05T12:00:00.000Z', now), 0);
+  assert.equal(isBackupDue('2027-01-05T12:00:00.000Z', now), false);
 });

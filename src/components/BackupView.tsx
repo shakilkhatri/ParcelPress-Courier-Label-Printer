@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { Download, Upload } from 'lucide-react';
+import { AlertTriangle, Download, Upload } from 'lucide-react';
 import {
   LABEL_SPEC,
   type PrintSettings,
@@ -7,26 +7,32 @@ import {
   type SenderAddress,
 } from '../types/labels';
 import {
-  createBackupFilename,
-  createBackupPayload,
+  BACKUP_REMINDER_DAYS,
+  formatBackupDate,
+  getDaysSinceBackup,
   parseAndValidateBackup,
 } from '../utils/labelLogic';
 
 interface BackupViewProps {
   addresses: SavedAddress[];
   senders: SenderAddress[];
-  settings: PrintSettings;
+  lastBackupAt: string | null;
+  backupOverdue: boolean;
+  onExportBackup: () => void;
   onRestoreBackup: (data: {
     addresses: SavedAddress[];
     senders: SenderAddress[];
     settings: PrintSettings;
+    exportedAt: string;
   }) => void;
 }
 
 export function BackupView({
   addresses,
   senders,
-  settings,
+  lastBackupAt,
+  backupOverdue,
+  onExportBackup,
   onRestoreBackup,
 }: BackupViewProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -39,19 +45,9 @@ export function BackupView({
     settings: PrintSettings;
   } | null>(null);
 
-  const handleExport = () => {
-    const payload = createBackupPayload({ addresses, senders, settings });
-    const json = JSON.stringify(payload, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = createBackupFilename();
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  };
+  const daysSinceBackup = getDaysSinceBackup(lastBackupAt);
+  const daysRemaining =
+    daysSinceBackup === null ? null : Math.max(0, BACKUP_REMINDER_DAYS - daysSinceBackup);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -91,6 +87,7 @@ export function BackupView({
       addresses: pendingRestore.addresses,
       senders: pendingRestore.senders,
       settings: pendingRestore.settings,
+      exportedAt: pendingRestore.exportedAt,
     });
     setPendingRestore(null);
   };
@@ -102,13 +99,13 @@ export function BackupView({
           Backup and restore
         </h1>
         <p className="mt-1 text-sm text-[#5b6270]">
-          All addresses, sender profiles, and print settings stay stored locally in your
-          browser with no external server.
+          All changes are saved only in your browser — we do not save anything on any
+          server. Please back up frequently to avoid losing your data.
         </p>
       </div>
 
       {/* Clean unboxed summary row */}
-      <div className="grid grid-cols-1 gap-6 border-b border-[#e2e5ea] py-6 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 border-b border-[#e2e5ea] py-6 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="text-xs text-[#667080]">Saved addresses</div>
           <div className="mt-1 text-2xl font-semibold tracking-tight text-[#16181d] tabular-nums">
@@ -119,6 +116,28 @@ export function BackupView({
           <div className="text-xs text-[#667080]">Preconfigured senders</div>
           <div className="mt-1 text-2xl font-semibold tracking-tight text-[#16181d] tabular-nums">
             {senders.length}
+          </div>
+        </div>
+        <div>
+          <div className="text-xs text-[#667080]">Last backup</div>
+          <div
+            className={`mt-1 text-lg font-semibold tracking-tight ${
+              backupOverdue ? 'text-[#b45309]' : 'text-[#16181d]'
+            }`}
+          >
+            {lastBackupAt ? formatBackupDate(lastBackupAt) : 'Never'}
+          </div>
+          <div className="mt-0.5 flex items-center gap-1 text-xs text-[#667080] tabular-nums">
+            {backupOverdue && (
+              <AlertTriangle className="h-3 w-3 text-[#b45309]" aria-hidden="true" />
+            )}
+            {daysSinceBackup === null
+              ? `Reminder after ${BACKUP_REMINDER_DAYS} days`
+              : backupOverdue
+                ? `${daysSinceBackup} days ago · Backup due`
+                : daysSinceBackup === 0
+                  ? `Today · Next due in ${BACKUP_REMINDER_DAYS} days`
+                  : `${daysSinceBackup} ${daysSinceBackup === 1 ? 'day' : 'days'} ago · Next due in ${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'}`}
           </div>
         </div>
         <div>
@@ -145,7 +164,7 @@ export function BackupView({
           <div className="mt-6">
             <button
               type="button"
-              onClick={handleExport}
+              onClick={onExportBackup}
               className="inline-flex items-center gap-2 rounded-md bg-[#1e3a5f] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#162c49] transition-colors"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
