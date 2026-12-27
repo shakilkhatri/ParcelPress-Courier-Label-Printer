@@ -47,17 +47,16 @@ The dev server starts at `http://localhost:3000`.
 | `npm run dev` | Start the local Vite development server |
 | `npm run lint` | Run TypeScript type checking (`tsc --noEmit`) |
 | `npm run build` | Build the production app and generate standalone HTML |
-| `npm run build:html` | Same as `build`; outputs single-file `dist/index.html` and `build/index.html` |
+| `npm run build:html` | Same as `build`; outputs single-file `dist/index.html` |
 | `npm run preview` | Preview the production build locally |
 
 ## Standalone HTML Output
 
-Running `npm run build:html` emits self-contained HTML files with zero external asset dependencies:
+Running `npm run build:html` emits a self-contained HTML file with zero external asset dependencies:
 
-- `build/index.html`
 - `dist/index.html`
 
-You can open either file directly in any modern browser and print labels immediately.
+You can open it directly in any modern browser and print labels immediately.
 
 ## Project Structure
 

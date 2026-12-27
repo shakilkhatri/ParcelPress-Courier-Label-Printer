@@ -27,8 +27,8 @@ export default defineConfig(() => {
           }
         },
       },
-      // Inline compiled JS and CSS into dist/index.html and build/index.html so the
-      // production build is a single self-contained offline HTML file with zero external dependencies.
+      // Inline compiled JS and CSS into dist/index.html so the production build
+      // is a single self-contained offline HTML file with zero external dependencies.
       {
         name: 'inline-single-file-html-build',
         apply: 'build',
@@ -69,11 +69,6 @@ export default defineConfig(() => {
           );
 
           fs.writeFileSync(indexPath, html, 'utf-8');
-
-          // Also emit a standalone single-file HTML into /build/index.html
-          const buildDir = path.resolve(__dirname, 'build');
-          fs.mkdirSync(buildDir, {recursive: true});
-          fs.writeFileSync(path.join(buildDir, 'index.html'), html, 'utf-8');
         },
       },
     ],
