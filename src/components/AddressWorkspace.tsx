@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   Copy,
@@ -40,6 +41,8 @@ interface AddressWorkspaceProps {
   onUpdateSettings: (partial: Partial<PrintSettings>) => void;
 }
 
+const A4_WIDTH_PX = (LABEL_SPEC.a4WidthMm / 25.4) * 96; // 210mm in CSS px (96 dpi)
+
 export function AddressWorkspace({
   addresses,
   queue,
@@ -59,6 +62,31 @@ export function AddressWorkspace({
   const filteredAddresses = filterAddresses(addresses, searchQuery);
   const pages = paginateLabels(queue);
   const pageCount = calculatePageCount(queue.length);
+
+  const previewSheetWrapperRef = useRef<HTMLDivElement>(null);
+  const [previewScale, setPreviewScale] = useState(560 / A4_WIDTH_PX);
+
+  useEffect(() => {
+    const el = previewSheetWrapperRef.current;
+    if (!el) return;
+
+    const updateScale = (width: number) => {
+      if (width > 0) {
+        setPreviewScale(width / A4_WIDTH_PX);
+      }
+    };
+
+    updateScale(el.getBoundingClientRect().width);
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) {
+        updateScale(entry.contentRect.width);
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [pages.length]);
 
   const densityOptions: Array<{ id: LabelDensity; label: string }> = [
     { id: 'compact', label: 'Compact' },
@@ -307,6 +335,21 @@ export function AddressWorkspace({
               Date
             </button>
 
+            <button
+              type="button"
+              onClick={() =>
+                onUpdateSettings({ showSenderLabel: !settings.showSenderLabel })
+              }
+              aria-pressed={settings.showSenderLabel}
+              className={`rounded-md border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                settings.showSenderLabel
+                  ? 'border-[#1e3a5f]/30 bg-[#eff3f8] text-[#1e3a5f]'
+                  : 'border-[#d6dae2] bg-white text-[#5b6270] hover:text-[#16181d]'
+              }`}
+            >
+              Title
+            </button>
+
             {queue.length > 0 && (
               <button
                 type="button"
@@ -336,7 +379,10 @@ export function AddressWorkspace({
               </div>
             </div>
           ) : (
-            <div className="mx-auto flex max-w-[560px] flex-col items-center gap-8">
+            <div
+              ref={previewSheetWrapperRef}
+              className="mx-auto flex max-w-[560px] flex-col items-center gap-8"
+            >
               {pages.map((slots, pageIndex) => (
                 <div key={`preview-page-${pageIndex}`} className="w-full">
                   <div className="mb-2 flex items-center justify-between text-[11px] text-[#667080] tabular-nums">
@@ -385,12 +431,21 @@ export function AddressWorkspace({
                           data-testid="preview-label-slot"
                           className="group relative h-full w-full overflow-hidden"
                         >
-                          <LabelCard
-                            item={item}
-                            settings={settings}
-                            showBottomCutLine={settings.showCutLines && !isLastSlot}
-                            slotIndex={slotIndex}
-                          />
+                          <div
+                            style={{
+                              width: `${LABEL_SPEC.a4WidthMm}mm`,
+                              height: `${LABEL_SPEC.labelHeightMm}mm`,
+                              transform: `scale(${previewScale})`,
+                              transformOrigin: 'top left',
+                            }}
+                          >
+                            <LabelCard
+                              item={item}
+                              settings={settings}
+                              showBottomCutLine={settings.showCutLines && !isLastSlot}
+                              slotIndex={slotIndex}
+                            />
+                          </div>
 
                           {/* Hover/focus label action controls positioned in open right-middle space so TO, WT, and FROM never collide */}
                           <div className="absolute top-[48%] right-4 flex -translate-y-1/2 items-center gap-1 rounded-md border border-[#cfd5df] bg-white p-1 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
