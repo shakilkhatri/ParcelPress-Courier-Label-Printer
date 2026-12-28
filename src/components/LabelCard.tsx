@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import type { PrintQueueItem, PrintSettings } from '../types/labels';
 import { extractBodyLines, extractName } from '../utils/labelLogic';
 
@@ -7,6 +8,7 @@ interface LabelCardProps {
   isPrintMode?: boolean;
   showBottomCutLine?: boolean;
   slotIndex?: number;
+  onOverflowChange?: (itemId: string, isOverflowing: boolean) => void;
 }
 
 const LABEL_DENSITY_STYLES = {
@@ -52,7 +54,12 @@ export function LabelCard({
   settings,
   isPrintMode = false,
   showBottomCutLine = false,
+  onOverflowChange,
 }: LabelCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const toSectionRef = useRef<HTMLDivElement>(null);
+  const fromSectionRef = useRef<HTMLDivElement>(null);
+
   const toName = extractName(item.toAddress);
   const toBodyLines = extractBodyLines(item.toAddress);
   const fromLines = item.fromAddress
@@ -67,9 +74,56 @@ export function LabelCard({
 
   const p = LABEL_DENSITY_STYLES[settings.density];
 
+  useLayoutEffect(() => {
+    if (isPrintMode || !onOverflowChange) return;
+
+    let active = true;
+    const checkOverflow = () => {
+      if (!active) return;
+      const card = cardRef.current;
+      const toSection = toSectionRef.current;
+      const fromSection = fromSectionRef.current;
+      const tolerance = 2; // Ignore sub-pixel rounding and descender hairlines
+
+      const isOverflowing = Boolean(
+        (card &&
+          (card.scrollHeight > card.clientHeight + tolerance ||
+            card.scrollWidth > card.clientWidth + tolerance)) ||
+          (toSection &&
+            (toSection.scrollHeight > toSection.clientHeight + tolerance ||
+              toSection.scrollWidth > toSection.clientWidth + tolerance)) ||
+          (fromSection &&
+            fromSection.scrollWidth > fromSection.clientWidth + tolerance),
+      );
+
+      onOverflowChange(item.id, isOverflowing);
+    };
+
+    checkOverflow();
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(checkOverflow);
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [
+    isPrintMode,
+    onOverflowChange,
+    item.id,
+    item.toAddress,
+    item.fromAddress,
+    item.fromTitle,
+    item.weight,
+    settings.density,
+    settings.showDateOnLabel,
+    settings.showSenderLabel,
+  ]);
+
   // Single unified physical-mm layout used for both scaled dashboard preview and real print output
   return (
     <div
+      ref={cardRef}
       className={`${isPrintMode ? 'print-label-slot ' : ''}relative flex flex-col justify-between bg-white text-black`}
       style={{
         width: '210mm',
@@ -83,6 +137,7 @@ export function LabelCard({
       }}
     >
       <div
+        ref={toSectionRef}
         className="flex flex-1 flex-col justify-start"
         style={{ minHeight: 0, overflow: 'hidden' }}
       >
@@ -132,6 +187,7 @@ export function LabelCard({
       </div>
 
       <div
+        ref={fromSectionRef}
         className="flex items-end justify-end border-t border-[#111827]/20"
         style={{ paddingTop: '3mm', marginTop: '3mm' }}
       >

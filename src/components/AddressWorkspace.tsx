@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeftRight,
   Copy,
   Pencil,
@@ -65,6 +66,17 @@ export function AddressWorkspace({
 
   const previewSheetWrapperRef = useRef<HTMLDivElement>(null);
   const [previewScale, setPreviewScale] = useState(560 / A4_WIDTH_PX);
+  const [overflowById, setOverflowById] = useState<Record<string, boolean>>({});
+
+  const handleOverflowChange = useCallback(
+    (itemId: string, isOverflowing: boolean) => {
+      setOverflowById((prev) => {
+        if (Boolean(prev[itemId]) === isOverflowing) return prev;
+        return { ...prev, [itemId]: isOverflowing };
+      });
+    },
+    [],
+  );
 
   useEffect(() => {
     const el = previewSheetWrapperRef.current;
@@ -383,12 +395,25 @@ export function AddressWorkspace({
               ref={previewSheetWrapperRef}
               className="mx-auto flex max-w-[560px] flex-col items-center gap-8"
             >
-              {pages.map((slots, pageIndex) => (
+              {pages.map((slots, pageIndex) => {
+                const pageClippedCount = slots.reduce(
+                  (count, slot) => (slot && overflowById[slot.id] ? count + 1 : count),
+                  0,
+                );
+                return (
                 <div key={`preview-page-${pageIndex}`} className="w-full">
                   <div className="mb-2 flex items-center justify-between text-[11px] text-[#667080] tabular-nums">
-                    <span>
-                      Page {pageIndex + 1} of {pages.length}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span>
+                        Page {pageIndex + 1} of {pages.length}
+                      </span>
+                      {pageClippedCount > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+                          <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          {pageClippedCount} clipped
+                        </span>
+                      )}
+                    </div>
                     <span className="font-mono">
                       A4 portrait · {LABEL_SPEC.labelsPerPage} slots
                     </span>
@@ -424,6 +449,7 @@ export function AddressWorkspace({
                       }
 
                       const labelName = extractName(item.toAddress);
+                      const isOverflowing = Boolean(overflowById[item.id]);
 
                       return (
                         <div
@@ -448,8 +474,29 @@ export function AddressWorkspace({
                               settings={settings}
                               showBottomCutLine={false}
                               slotIndex={slotIndex}
+                              onOverflowChange={handleOverflowChange}
                             />
                           </div>
+
+                          {isOverflowing && (
+                            <>
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 ring-2 ring-inset ring-amber-500/75"
+                              />
+                              <div
+                                role="status"
+                                title="Some address text exceeds the fixed 99mm label slot and will be cut off when printed. Shorten the text or pick a smaller size."
+                                className="pointer-events-none absolute top-2 left-1/2 z-10 inline-flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-1 rounded-full border border-amber-300 bg-amber-50/95 px-2.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-amber-800 shadow-xs"
+                              >
+                                <AlertTriangle className="h-3 w-3 shrink-0 text-amber-600" aria-hidden="true" />
+                                <span>
+                                  Text clipped
+                                  <span className="hidden sm:inline"> — shorten or resize</span>
+                                </span>
+                              </div>
+                            </>
+                          )}
 
                           {/* Hover/focus label action controls positioned in open right-middle space so TO, WT, and FROM never collide */}
                           <div className="absolute top-[48%] right-4 flex -translate-y-1/2 items-center gap-1 rounded-md border border-[#cfd5df] bg-white p-1 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
@@ -487,7 +534,8 @@ export function AddressWorkspace({
                     })}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
