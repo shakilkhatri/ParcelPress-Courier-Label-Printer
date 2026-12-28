@@ -132,19 +132,19 @@ export function LabelCard({
       </div>
 
       <div
-        className="flex items-end justify-between border-t border-[#111827]/25"
+        className="flex items-end justify-end border-t border-[#111827]/20"
         style={{ paddingTop: '3mm', marginTop: '3mm' }}
       >
-        <div className="min-w-0 pr-6">
+        <div className="ml-auto min-w-0 max-w-[90%] text-right">
           <div
-            className="font-semibold tracking-[0.12em] text-[#4b5563]"
-            style={{ fontSize: p.eyebrow, marginBottom: '0.8mm' }}
+            className="font-semibold tracking-[0.06em] text-[#374151]"
+            style={{ fontSize: p.fromText, marginBottom: '1mm' }}
           >
             FROM{settings.showSenderLabel && item.fromTitle ? ` · ${item.fromTitle}` : ''}
           </div>
           <div
             className="text-[#1f2937]"
-            style={{ fontSize: p.fromText, lineHeight: 1.32 }}
+            style={{ fontSize: p.toBody, lineHeight: 1.38 }}
           >
             {fromLines.join(', ')}
           </div>
