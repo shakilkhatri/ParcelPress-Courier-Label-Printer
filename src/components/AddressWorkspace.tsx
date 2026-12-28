@@ -429,7 +429,11 @@ export function AddressWorkspace({
                         <div
                           key={`preview-item-${item.id}`}
                           data-testid="preview-label-slot"
-                          className="group relative h-full w-full overflow-hidden"
+                          className={`group relative h-full w-full overflow-hidden ${
+                            settings.showCutLines && !isLastSlot
+                              ? 'border-b border-dashed border-[#6b7280]'
+                              : ''
+                          }`}
                         >
                           <div
                             style={{
@@ -442,7 +446,7 @@ export function AddressWorkspace({
                             <LabelCard
                               item={item}
                               settings={settings}
-                              showBottomCutLine={settings.showCutLines && !isLastSlot}
+                              showBottomCutLine={false}
                               slotIndex={slotIndex}
                             />
                           </div>
