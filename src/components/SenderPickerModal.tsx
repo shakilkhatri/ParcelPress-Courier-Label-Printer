@@ -60,12 +60,8 @@ export function SenderPickerModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="sender-picker-title"
-      onClick={onClose}
     >
-      <div
-        className="w-full max-w-md rounded-lg border border-[#dcdfe6] bg-white shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="w-full max-w-md rounded-lg border border-[#dcdfe6] bg-white shadow-xl">
         <div className="flex items-start justify-between border-b border-[#eceef2] px-6 py-4">
           <div className="min-w-0 pr-4">
             <h2

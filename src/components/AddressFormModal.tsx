@@ -45,12 +45,8 @@ export function AddressFormModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="address-form-title"
-      onClick={onClose}
     >
-      <div
-        className="w-full max-w-lg rounded-lg border border-[#dcdfe6] bg-white shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="w-full max-w-lg rounded-lg border border-[#dcdfe6] bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-[#eceef2] px-6 py-4">
           <h2
             id="address-form-title"

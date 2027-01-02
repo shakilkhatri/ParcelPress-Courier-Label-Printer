@@ -21,12 +21,8 @@ export function ConfirmDeleteModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-delete-title"
-      onClick={onClose}
     >
-      <div
-        className="w-full max-w-sm rounded-lg border border-[#dcdfe6] bg-white shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="w-full max-w-sm rounded-lg border border-[#dcdfe6] bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-[#eceef2] px-5 py-3.5">
           <h2
             id="confirm-delete-title"
