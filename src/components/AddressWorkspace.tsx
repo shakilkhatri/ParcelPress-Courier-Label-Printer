@@ -109,13 +109,13 @@ export function AddressWorkspace({
   ];
 
   return (
-    <main className="no-print mx-auto grid max-w-[1440px] grid-cols-1 lg:min-h-[calc(100vh-56px)] lg:grid-cols-[minmax(360px,430px)_1fr]">
+    <main className="no-print mx-auto grid w-full max-w-[1440px] grid-cols-1 lg:flex-1 lg:min-h-0 lg:overflow-hidden lg:grid-cols-[minmax(360px,430px)_1fr]">
       {/* Left column: Saved "To" addresses dashboard */}
       <section
         aria-label="Saved recipient addresses"
-        className="flex flex-col border-b border-[#e2e5ea] bg-white lg:border-r lg:border-b-0"
+        className="flex flex-col border-b border-[#e2e5ea] bg-white lg:min-h-0 lg:overflow-hidden lg:border-r lg:border-b-0"
       >
-        <div className="px-5 pt-5 pb-4 sm:px-6">
+        <div className="shrink-0 px-5 pt-5 pb-4 sm:px-6">
           <div className="flex items-baseline justify-between gap-4">
             <div>
               <h1 className="text-lg font-semibold tracking-tight text-[#16181d]">
@@ -165,7 +165,7 @@ export function AddressWorkspace({
           </div>
         </div>
 
-        <div className="flex-1 divide-y divide-[#eceef2] overflow-y-auto border-t border-[#eceef2] thin-scroll lg:max-h-[calc(100vh-195px)]">
+        <div className="flex-1 divide-y divide-[#eceef2] overflow-y-auto border-t border-[#eceef2] thin-scroll lg:min-h-0 lg:[scrollbar-gutter:stable]">
           {addresses.length === 0 ? (
             <div className="px-6 py-14 text-center">
               <p className="text-sm font-medium text-[#16181d]">
@@ -261,10 +261,10 @@ export function AddressWorkspace({
       {/* Right column: Live A4 3-up Print Preview Panel */}
       <section
         aria-label="A4 print preview"
-        className="flex flex-col bg-[#f1f3f6]"
+        className="flex flex-col bg-[#f1f3f6] lg:min-h-0 lg:overflow-hidden"
       >
         {/* Minimal single-row preview toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#e2e5ea] bg-white px-5 py-3 sm:gap-3 sm:px-6">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-[#e2e5ea] bg-white px-5 py-3 sm:gap-3 sm:px-6">
           <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
             <div className="text-xs text-[#5b6270] tabular-nums">
               <span className="font-semibold text-[#16181d]">
@@ -375,7 +375,7 @@ export function AddressWorkspace({
         </div>
 
         {/* Drafting canvas displaying proportional A4 sheets (3 labels per sheet) */}
-        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 thin-scroll">
+        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 thin-scroll lg:min-h-0 lg:[scrollbar-gutter:stable]">
           {pages.length === 0 ? (
             <div className="mx-auto flex max-w-[600px] flex-col items-center justify-center rounded-md border border-dashed border-[#c7cdd8] bg-white/75 px-8 py-20 text-center">
               <p className="text-sm font-semibold text-[#16181d]">

@@ -298,7 +298,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f5f7] text-[#16181d] print:min-h-0 print:bg-white">
+    <div className="flex min-h-screen flex-col bg-[#f4f5f7] text-[#16181d] lg:h-dvh lg:overflow-hidden print:block print:h-auto print:min-h-0 print:overflow-visible print:bg-white">
       <Header
         activeView={activeView}
         onChangeView={setActiveView}
@@ -327,24 +327,31 @@ export default function App() {
         />
       )}
 
-      {activeView === 'senders' && (
-        <SendersView
-          senders={senders}
-          onAddSender={handleAddSender}
-          onUpdateSender={handleUpdateSender}
-          onDeleteSender={(sender) => setModal({ type: 'delete-sender', sender })}
-        />
-      )}
+      {(activeView === 'senders' || activeView === 'backup') && (
+        <div
+          key={activeView}
+          className="no-print thin-scroll lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:[scrollbar-gutter:stable]"
+        >
+          {activeView === 'senders' && (
+            <SendersView
+              senders={senders}
+              onAddSender={handleAddSender}
+              onUpdateSender={handleUpdateSender}
+              onDeleteSender={(sender) => setModal({ type: 'delete-sender', sender })}
+            />
+          )}
 
-      {activeView === 'backup' && (
-        <BackupView
-          addresses={addresses}
-          senders={senders}
-          lastBackupAt={lastBackupAt}
-          backupOverdue={backupOverdue}
-          onExportBackup={handleExportBackup}
-          onRestoreBackup={handleRestoreBackup}
-        />
+          {activeView === 'backup' && (
+            <BackupView
+              addresses={addresses}
+              senders={senders}
+              lastBackupAt={lastBackupAt}
+              backupOverdue={backupOverdue}
+              onExportBackup={handleExportBackup}
+              onRestoreBackup={handleRestoreBackup}
+            />
+          )}
+        </div>
       )}
 
       {/* Forced 30-day backup reminder */}

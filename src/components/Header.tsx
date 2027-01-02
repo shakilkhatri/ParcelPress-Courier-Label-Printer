@@ -21,7 +21,7 @@ export function Header({
   ];
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-[#e2e5ea] bg-white/95 backdrop-blur-sm">
+    <header className="no-print sticky top-0 z-30 shrink-0 border-b border-[#e2e5ea] bg-white/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 px-3 sm:gap-8 sm:px-6">
         {/* Zone 1: Single text element wordmark */}
         <button
