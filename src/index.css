@@ -31,26 +31,29 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom subtle scrollbars for preview and lists */
+/* Custom scrollbars for preview and lists */
 @supports not selector(::-webkit-scrollbar) {
   .thin-scroll {
     scrollbar-width: thin;
-    scrollbar-color: #cfd4dc transparent;
+    scrollbar-color: #7a8394 transparent;
   }
 }
 .thin-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 .thin-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: #cfd4dc;
-  border-radius: 3px;
+  background: #7a8394;
+  border-radius: 4px;
 }
 .thin-scroll::-webkit-scrollbar-thumb:hover {
-  background: #9aa3b2;
+  background: #5b6270;
+}
+.thin-scroll::-webkit-scrollbar-thumb:active {
+  background: #4f5664;
 }
 
 @media screen and (max-width: 1023px) {
